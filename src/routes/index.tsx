@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { motion } from "motion/react";
 import { EmergencyButton } from "@/components/emergency/EmergencyButton";
 import { EmergencyModal } from "@/components/emergency/EmergencyModal";
@@ -65,7 +65,9 @@ function HomePage() {
           <p className="mt-1 text-sm text-muted-foreground">Больницы, аптеки, травмпункты и стоматологии рядом с вами.</p>
         </div>
         <ClientOnly fallback={<div className="h-[calc(100vh-8rem)] animate-pulse rounded-3xl bg-muted" />}>
-          <MapView />
+          <Suspense fallback={<div className="h-[calc(100vh-8rem)] animate-pulse rounded-3xl bg-muted" />}>
+            <MapView />
+          </Suspense>
         </ClientOnly>
       </section>
 
