@@ -18,20 +18,25 @@ function getIcon(category: PlaceCategory) {
   const meta = CATEGORY_META[category];
   const icon = L.divIcon({
     className: "",
-    html: `<div style="background:${meta.color}" class="grid h-9 w-9 -translate-x-1/2 -translate-y-full place-items-center rounded-full text-base text-white shadow-[0_6px_16px_-4px_rgba(0,0,0,0.45)] ring-2 ring-white/80">${meta.emoji}</div>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 36],
+    html: `<div style="background:${meta.color}" class="h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white shadow-[0_2px_6px_rgba(0,0,0,0.35)]"></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
   });
   iconCache.set(category, icon);
   return icon;
 }
 
-const userIcon = L.divIcon({
-  className: "",
-  html: `<div class="relative"><div class="h-4 w-4 rounded-full bg-blue-500 ring-4 ring-blue-500/30"></div><div class="absolute inset-0 h-4 w-4 animate-ping rounded-full bg-blue-500/60"></div></div>`,
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
-});
+let userIconCache: L.DivIcon | null = null;
+function getUserIcon() {
+  if (userIconCache) return userIconCache;
+  userIconCache = L.divIcon({
+    className: "",
+    html: `<div class="relative"><div class="h-3 w-3 rounded-full bg-blue-500 ring-4 ring-blue-500/30"></div><div class="absolute inset-0 h-3 w-3 animate-ping rounded-full bg-blue-500/60"></div></div>`,
+    iconSize: [12, 12],
+    iconAnchor: [6, 6],
+  });
+  return userIconCache;
+}
 
 function FlyTo({ target }: { target: [number, number] | null }) {
   const map = useMap();
@@ -131,7 +136,7 @@ export function MapView() {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <FlyTo target={flyTarget} />
-          {coords && <Marker position={[coords.lat, coords.lng]} icon={userIcon} />}
+          {coords && <Marker position={[coords.lat, coords.lng]} icon={getUserIcon()} />}
           {filtered.map((p) => (
             <Marker
               key={p.id}
