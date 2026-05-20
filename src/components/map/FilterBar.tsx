@@ -25,14 +25,17 @@ export function FilterBar({ active, onChange }: Props) {
               key={cat}
               onClick={() => toggle(cat)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+                "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                 isOn
-                  ? "border-transparent text-white shadow-soft"
-                  : "border-border bg-background text-muted-foreground hover:bg-accent",
+                  ? "border-foreground/80 bg-foreground text-background"
+                  : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
-              style={isOn ? { backgroundColor: meta.color } : undefined}
             >
-              <span>{meta.emoji}</span> {meta.label}
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: meta.color }}
+              />
+              {meta.label}
             </button>
           );
         },
