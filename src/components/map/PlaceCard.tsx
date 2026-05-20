@@ -24,11 +24,14 @@ export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
       )}
     >
       <div className="flex items-start gap-3">
-        <div
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-base text-white"
-          style={{ backgroundColor: meta.color }}
-        >
-          {meta.emoji}
+        <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: meta.color }}
+          />
+          <span className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+            {meta.label.slice(0, 4)}
+          </span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">

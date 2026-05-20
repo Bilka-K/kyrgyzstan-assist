@@ -2,14 +2,14 @@ import type { MedicalPlace, PlaceCategory } from "@/types";
 
 export const CATEGORY_META: Record<
   PlaceCategory,
-  { label: string; color: string; emoji: string }
+  { label: string; color: string; short: string }
 > = {
-  hospital: { label: "Больницы", color: "#ef4444", emoji: "🏥" },
-  surgery: { label: "Хирургия", color: "#8b5cf6", emoji: "⚕️" },
-  dentistry: { label: "Стоматологии", color: "#06b6d4", emoji: "🦷" },
-  pharmacy: { label: "Аптеки", color: "#10b981", emoji: "💊" },
-  trauma: { label: "Травмпункты", color: "#f59e0b", emoji: "🩹" },
-  clinic: { label: "Поликлиники", color: "#3b82f6", emoji: "🩺" },
+  hospital: { label: "Больницы", color: "#dc2626", short: "Б" },
+  surgery: { label: "Хирургия", color: "#7c3aed", short: "Х" },
+  dentistry: { label: "Стоматологии", color: "#0891b2", short: "С" },
+  pharmacy: { label: "Аптеки", color: "#059669", short: "А" },
+  trauma: { label: "Травмпункты", color: "#d97706", short: "Т" },
+  clinic: { label: "Поликлиники", color: "#2563eb", short: "П" },
 };
 
 export const PLACES: MedicalPlace[] = [
