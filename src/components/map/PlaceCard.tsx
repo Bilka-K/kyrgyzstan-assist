@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { CATEGORY_META } from "@/data/places";
 import type { MedicalPlace } from "@/types";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 interface Props {
   place: MedicalPlace;
@@ -13,6 +14,8 @@ interface Props {
 
 export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
   const meta = CATEGORY_META[place.category];
+  const { t } = useI18n();
+  const label = t(meta.labelKey);
   return (
     <motion.button
       layout
@@ -30,7 +33,7 @@ export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
             style={{ backgroundColor: meta.color }}
           />
           <span className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
-            {meta.label.slice(0, 4)}
+            {label.slice(0, 4)}
           </span>
         </div>
         <div className="min-w-0 flex-1">
@@ -47,7 +50,7 @@ export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
           </div>
           <div className="mt-2 flex items-center gap-3 text-[11px]">
             <span className={cn("inline-flex items-center gap-1 font-medium", place.openNow ? "text-emerald-500" : "text-muted-foreground")}>
-              <Clock className="h-3 w-3" /> {place.openNow ? "Открыто" : "Закрыто"} · {place.hours}
+              <Clock className="h-3 w-3" /> {place.openNow ? t("place.open") : t("place.closed")} · {place.hours}
             </span>
           </div>
           <div className="mt-2 flex gap-1.5">
@@ -56,7 +59,7 @@ export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
               onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
             >
-              <Phone className="h-3 w-3" /> Звонить
+              <Phone className="h-3 w-3" /> {t("place.call")}
             </a>
             <a
               href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`}
@@ -65,7 +68,7 @@ export function PlaceCard({ place, distanceKm, isSelected, onClick }: Props) {
               onClick={(e) => e.stopPropagation()}
               className="inline-flex items-center gap-1 rounded-full bg-emergency/10 px-2.5 py-1 text-[11px] font-medium text-emergency hover:bg-emergency/20"
             >
-              <Navigation2 className="h-3 w-3" /> Маршрут
+              <Navigation2 className="h-3 w-3" /> {t("place.route")}
             </a>
           </div>
         </div>

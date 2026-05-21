@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
-import { CATEGORY_META, PLACES } from "@/data/places";
+import { CATEGORY_META } from "@/data/places";
 import type { MedicalPlace, PlaceCategory } from "@/types";
 import { PlaceCard } from "./PlaceCard";
 import { FilterBar } from "./FilterBar";
 import { useGeolocation } from "@/hooks/use-geolocation";
+import { usePlaces } from "@/hooks/use-places";
+import { useI18n } from "@/i18n";
 import { haversineKm } from "@/lib/distance";
 import { Crosshair, Search, Navigation } from "lucide-react";
 
@@ -47,6 +49,8 @@ function FlyTo({ target }: { target: [number, number] | null }) {
 }
 
 export function MapView() {
+  const { t } = useI18n();
+  const { places } = usePlaces();
   const { coords, refresh } = useGeolocation(true);
   const [active, setActive] = useState<Set<PlaceCategory>>(
     new Set(Object.keys(CATEGORY_META) as PlaceCategory[]),
@@ -58,14 +62,14 @@ export function MapView() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PLACES.filter((p) => active.has(p.category))
+    return places.filter((p) => active.has(p.category))
       .filter((p) => !q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q))
       .map((p) => ({
         ...p,
         distanceKm: coords ? haversineKm(coords, { lat: p.lat, lng: p.lng }) : null,
       }))
       .sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
-  }, [active, query, coords]);
+  }, [active, query, coords, places]);
 
   const handleSelect = (place: MedicalPlace) => {
     setSelected(place);
@@ -91,7 +95,7 @@ export function MapView() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск больниц, аптек, адресов…"
+            placeholder={t("map.search")}
             className="w-full rounded-2xl border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none ring-emergency/30 transition-all focus:border-emergency focus:ring-2"
           />
         </div>
@@ -103,18 +107,18 @@ export function MapView() {
             onClick={goToMe}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
           >
-            <Crosshair className="h-3.5 w-3.5" /> Я тут
+            <Crosshair className="h-3.5 w-3.5" /> {t("map.iAmHere")}
           </button>
           <button
             onClick={findNearest}
             disabled={!coords}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emergency px-3 py-2 text-xs font-semibold text-emergency-foreground shadow-emergency transition-opacity disabled:opacity-50"
           >
-            <Navigation className="h-3.5 w-3.5" /> Ближайшая
+            <Navigation className="h-3.5 w-3.5" /> {t("map.nearest")}
           </button>
         </div>
 
-        <div className="text-xs text-muted-foreground">{filtered.length} мест найдено</div>
+        <div className="text-xs text-muted-foreground">{filtered.length} {t("map.found")}</div>
 
         <div className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1 pr-2">
           {filtered.map((p) => (
@@ -153,7 +157,7 @@ export function MapView() {
                   <div className="text-xs text-muted-foreground">{p.address}</div>
                   <div className="flex items-center justify-between pt-1">
                     <span className={`text-xs ${p.openNow ? "text-emerald-500" : "text-muted-foreground"}`}>
-                      {p.openNow ? "● Открыто" : "● Закрыто"}
+                      {p.openNow ? `● ${t("place.open")}` : `● ${t("place.closed")}`}
                     </span>
                     <a
                       href={`https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lng}`}
@@ -161,7 +165,7 @@ export function MapView() {
                       rel="noreferrer"
                       className="text-xs font-medium text-emergency hover:underline"
                     >
-                      Маршрут →
+                      {t("place.route")} →
                     </a>
                   </div>
                 </div>

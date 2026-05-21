@@ -1,6 +1,7 @@
 import { CATEGORY_META } from "@/data/places";
 import type { PlaceCategory } from "@/types";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 interface Props {
   active: Set<PlaceCategory>;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function FilterBar({ active, onChange }: Props) {
+  const { t } = useI18n();
   const toggle = (cat: PlaceCategory) => {
     const next = new Set(active);
     if (next.has(cat)) next.delete(cat);
@@ -35,7 +37,7 @@ export function FilterBar({ active, onChange }: Props) {
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: meta.color }}
               />
-              {meta.label}
+              {t(meta.labelKey)}
             </button>
           );
         },
