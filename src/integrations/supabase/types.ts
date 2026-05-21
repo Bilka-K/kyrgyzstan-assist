@@ -14,16 +14,94 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      places: {
+        Row: {
+          address: string
+          category: Database["public"]["Enums"]["place_category"]
+          city: string
+          created_at: string
+          hours: string
+          id: string
+          lat: number
+          lng: number
+          name: string
+          open_now: boolean
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          category: Database["public"]["Enums"]["place_category"]
+          city: string
+          created_at?: string
+          hours?: string
+          id?: string
+          lat: number
+          lng: number
+          name: string
+          open_now?: boolean
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          category?: Database["public"]["Enums"]["place_category"]
+          city?: string
+          created_at?: string
+          hours?: string
+          id?: string
+          lat?: number
+          lng?: number
+          name?: string
+          open_now?: boolean
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      place_category:
+        | "hospital"
+        | "surgery"
+        | "dentistry"
+        | "pharmacy"
+        | "trauma"
+        | "clinic"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +228,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      place_category: [
+        "hospital",
+        "surgery",
+        "dentistry",
+        "pharmacy",
+        "trauma",
+        "clinic",
+      ],
+    },
   },
 } as const
