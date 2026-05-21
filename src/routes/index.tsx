@@ -5,6 +5,7 @@ import { EmergencyButton } from "@/components/emergency/EmergencyButton";
 import { EmergencyModal } from "@/components/emergency/EmergencyModal";
 import { ClientOnly } from "@/components/ClientOnly";
 import { MapPin, ShieldCheck, Zap } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 const MapView = lazy(() =>
   import("@/components/map/MapView").then((m) => ({ default: m.MapView })),
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
 
   return (
     <div className="space-y-10">
@@ -33,19 +35,18 @@ function HomePage() {
           className="space-y-6"
         >
           <div className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Скорая помощь · 103
+            {t("hero.eyebrow")}
           </div>
           <h1 className="max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
-            Помощь рядом, когда она нужна больше всего.
+            {t("hero.title")}
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            Вызов оператора 103, карта ближайших больниц, аптек и травмпунктов
-            по всему Кыргызстану. Без регистрации.
+            {t("hero.subtitle")}
           </p>
           <div className="grid max-w-2xl gap-x-8 gap-y-4 pt-2 sm:grid-cols-3">
-            <Feature icon={<Zap className="h-4 w-4" />} title="Мгновенный вызов" text="Без регистрации" />
-            <Feature icon={<MapPin className="h-4 w-4" />} title="Координаты" text="Передаются оператору" />
-            <Feature icon={<ShieldCheck className="h-4 w-4" />} title="Официально" text="Контакты служб КР" />
+            <Feature icon={<Zap className="h-4 w-4" />} title={t("hero.f1.title")} text={t("hero.f1.text")} />
+            <Feature icon={<MapPin className="h-4 w-4" />} title={t("hero.f2.title")} text={t("hero.f2.text")} />
+            <Feature icon={<ShieldCheck className="h-4 w-4" />} title={t("hero.f3.title")} text={t("hero.f3.text")} />
           </div>
         </motion.div>
 
@@ -61,8 +62,8 @@ function HomePage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Карта медучреждений</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Больницы, аптеки, травмпункты и стоматологии рядом с вами.</p>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{t("map.title")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("map.subtitle")}</p>
         </div>
         <ClientOnly fallback={<div className="h-[calc(100vh-8rem)] animate-pulse rounded-3xl bg-muted" />}>
           <Suspense fallback={<div className="h-[calc(100vh-8rem)] animate-pulse rounded-3xl bg-muted" />}>

@@ -1,9 +1,11 @@
 import { motion } from "motion/react";
 import { Ambulance } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 interface Props { onClick: () => void }
 
 export function EmergencyButton({ onClick }: Props) {
+  const { t } = useI18n();
   return (
     <motion.button
       onClick={onClick}
@@ -16,8 +18,8 @@ export function EmergencyButton({ onClick }: Props) {
       <div className="flex flex-col items-center gap-3">
         <Ambulance className="h-14 w-14 sm:h-16 sm:w-16" strokeWidth={1.6} />
         <div className="text-center">
-          <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-80">Экстренный вызов</div>
-          <div className="mt-1 text-lg font-semibold sm:text-xl">Скорая помощь</div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-80">{t("btn.callEmergency")}</div>
+          <div className="mt-1 text-lg font-semibold sm:text-xl">{t("btn.ambulance")}</div>
         </div>
       </div>
     </motion.button>

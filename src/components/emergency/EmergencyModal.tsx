@@ -3,10 +3,12 @@ import { Copy, MapPin, Phone, X, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AMBULANCE_NUMBER } from "@/data/emergency";
 import { useGeolocation } from "@/hooks/use-geolocation";
+import { useI18n } from "@/i18n";
 
 interface Props { open: boolean; onClose: () => void }
 
 export function EmergencyModal({ open, onClose }: Props) {
+  const { t } = useI18n();
   const { coords, loading, error } = useGeolocation(open);
   const [copied, setCopied] = useState(false);
 
@@ -44,31 +46,31 @@ export function EmergencyModal({ open, onClose }: Props) {
           >
             <button
               onClick={onClose}
-              className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent"
-              aria-label="Закрыть"
+              className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent"
+              aria-label={t("modal.close")}
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="gradient-emergency px-6 pb-8 pt-7 text-emergency-foreground">
-              <div className="text-[11px] font-medium uppercase tracking-[0.2em] opacity-80">Экстренный вызов</div>
-              <div className="mt-1 text-2xl font-semibold">Скорая помощь Кыргызстана</div>
+              <div className="text-[11px] font-medium uppercase tracking-[0.2em] opacity-80">{t("btn.callEmergency")}</div>
+              <div className="mt-1 text-2xl font-semibold">{t("modal.title")}</div>
               <a
                 href={`tel:${AMBULANCE_NUMBER}`}
                 className="mt-5 flex items-center justify-center gap-3 rounded-2xl bg-white/15 px-5 py-4 text-xl font-semibold backdrop-blur transition-colors hover:bg-white/25"
               >
-                <Phone className="h-6 w-6" /> Позвонить {AMBULANCE_NUMBER}
+                <Phone className="h-6 w-6" /> {t("modal.call")} {AMBULANCE_NUMBER}
               </a>
             </div>
 
             <div className="space-y-4 p-6">
               <div className="rounded-2xl border border-border bg-muted/50 p-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <MapPin className="h-4 w-4 text-emergency" /> Ваше местоположение
+                  <MapPin className="h-4 w-4 text-emergency" /> {t("modal.location")}
                 </div>
                 <div className="mt-2 text-sm text-muted-foreground">
                   {loading && (
-                    <span className="inline-flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Определяем координаты…</span>
+                    <span className="inline-flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("modal.detecting")}</span>
                   )}
                   {error && <span>Не удалось определить — {error}</span>}
                   {coords && (
@@ -82,14 +84,12 @@ export function EmergencyModal({ open, onClose }: Props) {
                     onClick={copyLocation}
                     className="mt-3 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                   >
-                    <Copy className="h-3.5 w-3.5" /> {copied ? "Скопировано" : "Скопировать координаты"}
+                    <Copy className="h-3.5 w-3.5" /> {copied ? t("modal.copied") : t("modal.copy")}
                   </button>
                 )}
               </div>
 
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Передайте оператору ваше местоположение, опишите состояние пострадавшего и оставайтесь на линии.
-              </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">{t("modal.tip")}</p>
             </div>
           </motion.div>
         </motion.div>
