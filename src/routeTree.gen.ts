@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as FirstAidRouteImport } from './routes/first-aid'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as AirQualityRouteImport } from './routes/air-quality'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 
 const FirstAidRoute = FirstAidRouteImport.update({
@@ -29,6 +30,11 @@ const AirQualityRoute = AirQualityRouteImport.update({
   path: '/air-quality',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -37,12 +43,14 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/air-quality': typeof AirQualityRoute
   '/contacts': typeof ContactsRoute
   '/first-aid': typeof FirstAidRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/air-quality': typeof AirQualityRoute
   '/contacts': typeof ContactsRoute
   '/first-aid': typeof FirstAidRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/air-quality': typeof AirQualityRoute
   '/contacts': typeof ContactsRoute
   '/first-aid': typeof FirstAidRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/air-quality' | '/contacts' | '/first-aid'
+  fullPaths: '/' | '/admin' | '/air-quality' | '/contacts' | '/first-aid'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/air-quality' | '/contacts' | '/first-aid'
-  id: '__root__' | '/' | '/air-quality' | '/contacts' | '/first-aid'
+  to: '/' | '/admin' | '/air-quality' | '/contacts' | '/first-aid'
+  id: '__root__' | '/' | '/admin' | '/air-quality' | '/contacts' | '/first-aid'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AirQualityRoute: typeof AirQualityRoute
   ContactsRoute: typeof ContactsRoute
   FirstAidRoute: typeof FirstAidRoute
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AirQualityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AirQualityRoute: AirQualityRoute,
   ContactsRoute: ContactsRoute,
   FirstAidRoute: FirstAidRoute,
@@ -111,3 +129,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
