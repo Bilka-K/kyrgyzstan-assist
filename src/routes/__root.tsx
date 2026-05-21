@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-router";
 import { Header } from "@/components/layout/Header";
 import { MobileEmergencyFab } from "@/components/layout/MobileEmergencyFab";
+import { I18nProvider } from "@/i18n";
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -82,13 +84,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-background gradient-hero">
-        <Header />
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-          <Outlet />
-        </main>
-        <MobileEmergencyFab />
-      </div>
+      <I18nProvider>
+        <div className="min-h-screen bg-background gradient-hero">
+          <Header />
+          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+            <Outlet />
+          </main>
+          <MobileEmergencyFab />
+          <Toaster />
+        </div>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

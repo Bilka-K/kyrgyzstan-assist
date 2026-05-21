@@ -1,19 +1,22 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Ambulance, Moon, Phone, Sun } from "lucide-react";
+import { Ambulance, Moon, Phone, Shield, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
 import { AMBULANCE_NUMBER } from "@/data/emergency";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const NAV = [
-  { to: "/", label: "Карта" },
-  { to: "/first-aid", label: "Первая помощь" },
-  { to: "/contacts", label: "Контакты" },
-  { to: "/air-quality", label: "Воздух" },
+  { to: "/", key: "nav.map" },
+  { to: "/first-aid", key: "nav.firstAid" },
+  { to: "/contacts", key: "nav.contacts" },
+  { to: "/air-quality", key: "nav.air" },
 ] as const;
 
 export function Header() {
   const { theme, toggle } = useTheme();
   const location = useLocation();
+  const { t } = useI18n();
 
   return (
     <header className="sticky top-0 z-40 glass">
@@ -37,7 +40,7 @@ export function Header() {
                   active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             );
           })}
@@ -50,6 +53,7 @@ export function Header() {
           >
             <Phone className="h-4 w-4" /> {AMBULANCE_NUMBER}
           </a>
+          <LanguageSwitcher />
           <button
             onClick={toggle}
             aria-label="Сменить тему"
@@ -57,6 +61,13 @@ export function Header() {
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+          <Link
+            to="/admin"
+            aria-label="Admin"
+            className="hidden h-10 w-10 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:grid"
+          >
+            <Shield className="h-4 w-4" />
+          </Link>
         </div>
       </div>
 
@@ -72,7 +83,7 @@ export function Header() {
                 active ? "bg-accent text-foreground" : "text-muted-foreground",
               )}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           );
         })}
