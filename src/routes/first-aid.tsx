@@ -5,6 +5,7 @@ import * as Icons from "lucide-react";
 import { FIRST_AID } from "@/data/emergency";
 import type { FirstAidTopic } from "@/types";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/first-aid")({
   component: FirstAidPage,
@@ -16,20 +17,21 @@ export const Route = createFileRoute("/first-aid")({
   }),
 });
 
-const SEVERITY: Record<FirstAidTopic["severity"], { label: string; classes: string }> = {
-  critical: { label: "Критично", classes: "bg-emergency/15 text-emergency" },
-  urgent: { label: "Срочно", classes: "bg-warning/20 text-warning" },
-  moderate: { label: "Умеренно", classes: "bg-info/15 text-info" },
+const SEVERITY: Record<FirstAidTopic["severity"], { key: string; classes: string }> = {
+  critical: { key: "sev.critical", classes: "bg-emergency/15 text-emergency" },
+  urgent: { key: "sev.urgent", classes: "bg-warning/20 text-warning" },
+  moderate: { key: "sev.moderate", classes: "bg-info/15 text-info" },
 };
 
 function FirstAidPage() {
   const [openId, setOpenId] = useState<string | null>(null);
+  const { t } = useI18n();
 
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Первая помощь</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Краткие, проверенные инструкции для ключевых ситуаций.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t("fa.title")}</h1>
+        <p className="text-sm text-muted-foreground sm:text-base">{t("fa.subtitle")}</p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,11 +56,11 @@ function FirstAidPage() {
                   <Icon className="h-6 w-6" />
                 </div>
                 <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider", SEVERITY[topic.severity].classes)}>
-                  {SEVERITY[topic.severity].label}
+                  {t(SEVERITY[topic.severity].key)}
                 </span>
               </div>
-              <div className="mt-4 text-lg font-semibold text-foreground">{topic.title}</div>
-              <div className="mt-1 text-sm text-muted-foreground">{topic.summary}</div>
+              <div className="mt-4 text-lg font-semibold text-foreground">{t(`fa.${topic.id}.title`)}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{t(`fa.${topic.id}.summary`)}</div>
 
               <motion.div
                 initial={false}
@@ -66,19 +68,19 @@ function FirstAidPage() {
                 className="overflow-hidden"
               >
                 <ol className="mt-4 space-y-2 border-t border-border pt-4">
-                  {topic.steps.map((step, idx) => (
+                  {topic.steps.map((_step, idx) => (
                     <li key={idx} className="flex gap-3 text-sm text-foreground">
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emergency text-xs font-semibold text-emergency-foreground">
                         {idx + 1}
                       </span>
-                      <span className="leading-relaxed text-muted-foreground">{step}</span>
+                      <span className="leading-relaxed text-muted-foreground">{t(`fa.${topic.id}.s${idx + 1}`)}</span>
                     </li>
                   ))}
                 </ol>
               </motion.div>
 
               <div className="mt-4 text-xs font-medium text-emergency">
-                {isOpen ? "Скрыть" : "Показать шаги"} →
+                {isOpen ? t("fa.hide") : t("fa.show")} →
               </div>
             </motion.button>
           );

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Wind, AlertTriangle, Activity } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/air-quality")({
   component: AirQualityPage,
@@ -18,20 +19,21 @@ const PM25 = 92;
 const PM10 = 134;
 
 function level(aqi: number) {
-  if (aqi <= 50) return { label: "Хорошо", color: "oklch(0.65 0.17 155)", advice: "Воздух чистый. Можно гулять без ограничений." };
-  if (aqi <= 100) return { label: "Умеренно", color: "oklch(0.78 0.17 75)", advice: "Чувствительным группам стоит сократить долгие прогулки." };
-  if (aqi <= 150) return { label: "Вредно для уязвимых", color: "oklch(0.7 0.2 40)", advice: "Дети, пожилые и астматики — ограничьте время на улице." };
-  if (aqi <= 200) return { label: "Вредно", color: "oklch(0.62 0.235 25)", advice: "Носите маску N95, закройте окна, включите очиститель." };
-  return { label: "Опасно", color: "oklch(0.45 0.2 0)", advice: "Оставайтесь дома. Минимизируйте активность." };
+  if (aqi <= 50) return { key: "l1", color: "oklch(0.65 0.17 155)" };
+  if (aqi <= 100) return { key: "l2", color: "oklch(0.78 0.17 75)" };
+  if (aqi <= 150) return { key: "l3", color: "oklch(0.7 0.2 40)" };
+  if (aqi <= 200) return { key: "l4", color: "oklch(0.62 0.235 25)" };
+  return { key: "l5", color: "oklch(0.45 0.2 0)" };
 }
 
 function AirQualityPage() {
+  const { t } = useI18n();
   const meta = level(AQI);
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Качество воздуха</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Текущий уровень смога в Бишкеке.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t("air.title")}</h1>
+        <p className="text-sm text-muted-foreground sm:text-base">{t("air.subtitle")}</p>
       </header>
 
       <motion.div
@@ -52,11 +54,11 @@ function AirQualityPage() {
           <div className="space-y-4">
             <div>
               <span className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white" style={{ backgroundColor: meta.color }}>
-                {meta.label}
+                {t(`air.${meta.key}`)}
               </span>
             </div>
-            <h2 className="text-2xl font-semibold text-foreground">Бишкек, Кыргызстан</h2>
-            <p className="text-base leading-relaxed text-muted-foreground">{meta.advice}</p>
+            <h2 className="text-2xl font-semibold text-foreground">{t("air.city")}</h2>
+            <p className="text-base leading-relaxed text-muted-foreground">{t(`air.${meta.key}.a`)}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Metric icon={<Activity className="h-4 w-4" />} label="PM2.5" value={`${PM25} мкг/м³`} />
               <Metric icon={<Wind className="h-4 w-4" />} label="PM10" value={`${PM10} мкг/м³`} />
@@ -67,7 +69,7 @@ function AirQualityPage() {
 
       <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-        <span>Демонстрационные показатели. В production-версии данные подгружаются с IQAir / OpenWeather API.</span>
+        <span>{t("air.note")}</span>
       </div>
     </div>
   );
