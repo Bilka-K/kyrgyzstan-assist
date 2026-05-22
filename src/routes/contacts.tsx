@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Phone } from "lucide-react";
 import { EMERGENCY_CONTACTS } from "@/data/emergency";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/contacts")({
   component: ContactsPage,
@@ -22,11 +23,12 @@ const COLOR_MAP = {
 } as const;
 
 function ContactsPage() {
+  const { t } = useI18n();
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Экстренные службы</h1>
-        <p className="text-sm text-muted-foreground sm:text-base">Все номера экстренных служб Кыргызстана в одном месте.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t("ct.title")}</h1>
+        <p className="text-sm text-muted-foreground sm:text-base">{t("ct.subtitle")}</p>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {EMERGENCY_CONTACTS.map((c, i) => (
@@ -42,11 +44,11 @@ function ContactsPage() {
             <div className={cn("inline-grid h-12 w-12 place-items-center rounded-2xl", COLOR_MAP[c.color])}>
               <Phone className="h-5 w-5" />
             </div>
-            <div className="mt-4 text-sm font-medium text-muted-foreground">{c.name}</div>
+            <div className="mt-4 text-sm font-medium text-muted-foreground">{t(`ct.${c.id}.name`)}</div>
             <div className="mt-1 text-5xl font-semibold tracking-tight text-foreground">{c.number}</div>
-            <div className="mt-3 text-sm text-muted-foreground">{c.description}</div>
+            <div className="mt-3 text-sm text-muted-foreground">{t(`ct.${c.id}.desc`)}</div>
             <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emergency">
-              Позвонить <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              {t("ct.call")} <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </div>
           </motion.a>
         ))}
