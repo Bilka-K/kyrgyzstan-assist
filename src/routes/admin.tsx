@@ -216,35 +216,13 @@ function PlacesAdmin() {
       )}
 
       {draft && (
-        <div className="fixed inset-0 z-[2000] grid place-items-center bg-background/70 p-4 backdrop-blur-md" onClick={() => !busy && setDraft(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg space-y-3 rounded-2xl border border-border bg-card p-5 shadow-elevated">
-            <h2 className="text-lg font-semibold">{draft.id ? t("admin.edit") : t("admin.add")}</h2>
-            <Field label="Name"><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className={inputCls} /></Field>
-            <Field label="Category">
-              <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as PlaceCategory })} className={inputCls}>
-                {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{t(CATEGORY_META[c].labelKey)}</option>)}
-              </select>
-            </Field>
-            <Field label="Address"><input value={draft.address} onChange={(e) => setDraft({ ...draft, address: e.target.value })} className={inputCls} /></Field>
-            <Field label="Phone"><input value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} className={inputCls} /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Lat"><input type="number" step="0.0001" value={draft.lat} onChange={(e) => setDraft({ ...draft, lat: parseFloat(e.target.value) })} className={inputCls} /></Field>
-              <Field label="Lng"><input type="number" step="0.0001" value={draft.lng} onChange={(e) => setDraft({ ...draft, lng: parseFloat(e.target.value) })} className={inputCls} /></Field>
-            </div>
-            <Field label="City"><input value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} className={inputCls} /></Field>
-            <Field label="Hours"><input value={draft.hours} onChange={(e) => setDraft({ ...draft, hours: e.target.value })} className={inputCls} /></Field>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={draft.openNow} onChange={(e) => setDraft({ ...draft, openNow: e.target.checked })} />
-              Open now
-            </label>
-            <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setDraft(null)} disabled={busy} className="rounded-xl border border-border bg-background px-4 py-2 text-sm hover:bg-accent">{t("admin.cancel")}</button>
-              <button onClick={save} disabled={busy} className="rounded-xl bg-emergency px-4 py-2 text-sm font-semibold text-emergency-foreground shadow-emergency disabled:opacity-50">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("admin.save")}
-              </button>
-            </div>
-          </div>
-        </div>
+        <PlaceEditor
+          draft={draft}
+          busy={busy}
+          onClose={() => !busy && setDraft(null)}
+          onChange={setDraft}
+          onSave={save}
+        />
       )}
     </div>
   );
@@ -257,6 +235,142 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div>
       <label className="text-xs font-medium text-muted-foreground">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function PlaceEditor({
+  draft, busy, onChange, onSave, onClose,
+}: {
+  draft: Draft;
+  busy: boolean;
+  onChange: (d: Draft) => void;
+  onSave: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const [search, setSearch] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [flyPos, setFlyPos] = useState<[number, number] | null>(null);
+  const [autoCat, setAutoCat] = useState(!draft.id);
+
+  const handleName = (name: string) => {
+    if (autoCat) {
+      const cat = detectCategory(name);
+      onChange({ ...draft, name, category: cat });
+    } else {
+      onChange({ ...draft, name });
+    }
+  };
+
+  const handlePick = (lat: number, lng: number) => {
+    onChange({ ...draft, lat, lng });
+  };
+
+  const runSearch = async () => {
+    if (!search.trim()) return;
+    setSearching(true);
+    const hit = await geocodeAddress(search);
+    setSearching(false);
+    if (!hit) { toast.error(t("admin.notFound")); return; }
+    onChange({ ...draft, lat: hit.lat, lng: hit.lng, address: draft.address || hit.display.split(",").slice(0, 3).join(",") });
+    setFlyPos([hit.lat, hit.lng]);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[2000] grid place-items-center bg-background/70 p-4 backdrop-blur-md" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()} className="grid w-full max-w-4xl gap-4 rounded-2xl border border-border bg-card p-5 shadow-elevated lg:grid-cols-[1fr_1.1fr]">
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">{draft.id ? t("admin.edit") : t("admin.add")}</h2>
+
+          <Field label="Название">
+            <input
+              value={draft.name}
+              onChange={(e) => handleName(e.target.value)}
+              placeholder="Аптека Неман / Стоматология Smile…"
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="Категория">
+            <div className="flex items-center gap-2">
+              <select
+                value={draft.category}
+                onChange={(e) => { setAutoCat(false); onChange({ ...draft, category: e.target.value as PlaceCategory }); }}
+                className={inputCls}
+                style={{ borderLeft: `4px solid ${CATEGORY_META[draft.category].color}` }}
+              >
+                {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{t(CATEGORY_META[c].labelKey)}</option>)}
+              </select>
+            </div>
+            {autoCat && (
+              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Sparkles className="h-3 w-3" /> {t("admin.auto")}
+              </p>
+            )}
+          </Field>
+
+          <Field label="Адрес">
+            <input value={draft.address} onChange={(e) => onChange({ ...draft, address: e.target.value })} className={inputCls} />
+          </Field>
+
+          <Field label="Телефон">
+            <input type="tel" inputMode="tel" value={draft.phone} onChange={(e) => onChange({ ...draft, phone: e.target.value })} placeholder="+996 …" className={inputCls} />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Город">
+              <input value={draft.city} onChange={(e) => onChange({ ...draft, city: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Часы">
+              <input value={draft.hours} onChange={(e) => onChange({ ...draft, hours: e.target.value })} className={inputCls} />
+            </Field>
+          </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={draft.openNow} onChange={(e) => onChange({ ...draft, openNow: e.target.checked })} />
+            Открыто сейчас
+          </label>
+
+          <div className="flex justify-end gap-2 pt-1">
+            <button onClick={onClose} disabled={busy} className="rounded-xl border border-border bg-background px-4 py-2 text-sm hover:bg-accent">{t("admin.cancel")}</button>
+            <button onClick={onSave} disabled={busy || !draft.name.trim()} className="rounded-xl bg-emergency px-4 py-2 text-sm font-semibold text-emergency-foreground shadow-emergency disabled:opacity-50">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("admin.save")}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), runSearch())}
+                placeholder={t("admin.search")}
+                className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-emergency"
+              />
+            </div>
+            <button onClick={runSearch} disabled={searching || !search.trim()} className="rounded-xl bg-foreground px-3 py-2 text-xs font-semibold text-background disabled:opacity-50">
+              {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "OK"}
+            </button>
+          </div>
+
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <MapPin className="h-3 w-3" /> {t("admin.pickOnMap")} · {draft.lat.toFixed(4)}, {draft.lng.toFixed(4)}
+          </p>
+
+          <div className="h-[340px] overflow-hidden rounded-xl border border-border">
+            <MapContainer center={[draft.lat, draft.lng]} zoom={13} className="h-full w-full">
+              <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <ClickPicker onPick={handlePick} />
+              <FlyTo pos={flyPos} />
+              <Marker position={[draft.lat, draft.lng]} icon={pinIcon} />
+            </MapContainer>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
