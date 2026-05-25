@@ -120,7 +120,7 @@ function AuthForm() {
         </button>
       </form>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        После регистрации админ должен присвоить роль <code className="font-mono">admin</code> в таблице user_roles.
+        После регистрации вы автоматически получите права администратора.
       </p>
     </div>
   );
