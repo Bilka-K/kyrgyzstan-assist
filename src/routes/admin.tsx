@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import L from "leaflet";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { usePlaces } from "@/hooks/use-places";
 import { CATEGORY_META, CATEGORY_ORDER } from "@/data/places";
 import type { MedicalPlace, PlaceCategory } from "@/types";
 import { useI18n } from "@/i18n";
+import { detectCategory, geocodeAddress } from "@/lib/category-detect";
 import { toast } from "sonner";
-import { Loader2, LogOut, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, LogOut, MapPin, Pencil, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
