@@ -1,0 +1,1 @@
+revoke execute on function public.grant_admin_on_signup() from public, anon, authenticated;
