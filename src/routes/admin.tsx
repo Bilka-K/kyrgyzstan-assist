@@ -24,6 +24,24 @@ const empty: Draft = {
   lat: 42.8746, lng: 74.5698, city: "Бишкек", openNow: true, hours: "Круглосуточно",
 };
 
+const pinIcon = L.divIcon({
+  className: "",
+  html: `<div style="background:#dc2626" class="h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white shadow-[0_2px_8px_rgba(0,0,0,0.4)]"></div>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
+
+function ClickPicker({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+  useMapEvents({ click: (e) => onPick(e.latlng.lat, e.latlng.lng) });
+  return null;
+}
+
+function FlyTo({ pos }: { pos: [number, number] | null }) {
+  const map = useMap();
+  useEffect(() => { if (pos) map.flyTo(pos, 15, { duration: 0.8 }); }, [pos, map]);
+  return null;
+}
+
 function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
   const { t } = useI18n();
