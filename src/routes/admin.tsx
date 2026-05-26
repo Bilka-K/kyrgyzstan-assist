@@ -86,7 +86,7 @@ function AuthForm() {
           options: { emailRedirectTo: `${window.location.origin}/admin` },
         });
         if (error) throw error;
-        toast.success("Check your email to confirm.");
+        toast.success("Аккаунт создан, админка уже доступна.");
       }
     } catch (err) {
       toast.error((err as Error).message);
