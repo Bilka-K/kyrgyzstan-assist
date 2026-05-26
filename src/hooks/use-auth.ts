@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,20 +21,32 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, []);
 
+  const checkAdmin = useCallback(async (uid: string): Promise<boolean> => {
+    // 1) fast path — role already present
+    const first = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (first.data) return true;
+    // 2) self-grant via SECURITY DEFINER RPC (works for any signed-in user)
+    await supabase.rpc("ensure_admin");
+    const second = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!second.data;
+  }, []);
+
   useEffect(() => {
     if (!user) { setIsAdmin(false); return; }
     let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (!cancelled) setIsAdmin(!!data);
-    })();
+    checkAdmin(user.id).then((ok) => { if (!cancelled) setIsAdmin(ok); });
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, checkAdmin]);
 
   return { session, user, isAdmin, loading };
 }
