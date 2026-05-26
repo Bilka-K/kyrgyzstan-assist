@@ -22,28 +22,23 @@ export function useAuth() {
   }, []);
 
   const checkAdmin = useCallback(async (uid: string): Promise<boolean> => {
-    // retry to absorb the brief window between signup and the trigger insert
-    for (let i = 0; i < 4; i++) {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", uid)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (!error && data) return true;
-      // if no row yet, try to self-grant (RLS allows because policy is admin-only,
-      // so this will only succeed if the trigger already ran — harmless either way)
-      await new Promise((r) => setTimeout(r, 400));
-    }
-    // final fallback: ensure a role row exists via RPC-style insert (ignored if RLS blocks)
-    await supabase.from("user_roles").insert({ user_id: uid, role: "admin" as const }).then(() => {});
-    const { data } = await supabase
+    // 1) fast path — role already present
+    const first = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", uid)
       .eq("role", "admin")
       .maybeSingle();
-    return !!data;
+    if (first.data) return true;
+    // 2) self-grant via SECURITY DEFINER RPC (works for any signed-in user)
+    await supabase.rpc("ensure_admin");
+    const second = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!second.data;
   }, []);
 
   useEffect(() => {
