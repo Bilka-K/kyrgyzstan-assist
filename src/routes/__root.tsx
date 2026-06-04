@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-router";
 import { Header } from "@/components/layout/Header";
 import { MobileEmergencyFab } from "@/components/layout/MobileEmergencyFab";
+import { SplashIntro } from "@/components/intro/SplashIntro";
+import { ClientOnly } from "@/components/ClientOnly";
 import { I18nProvider } from "@/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -73,7 +75,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className="dark">
+    <html lang="ru">
       <head><HeadContent /></head>
       <body>{children}<Scripts /></body>
     </html>
@@ -86,6 +88,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <div className="min-h-screen bg-background gradient-hero">
+          <ClientOnly><SplashIntro /></ClientOnly>
           <Header />
           <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
             <Outlet />

@@ -4,10 +4,10 @@ type Theme = "light" | "dark";
 const KEY = "ambulance-theme";
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = (typeof window !== "undefined" && (localStorage.getItem(KEY) as Theme)) || "dark";
+    const stored = (typeof window !== "undefined" && (localStorage.getItem(KEY) as Theme)) || "light";
     setTheme(stored);
   }, []);
 
