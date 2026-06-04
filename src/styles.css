@@ -86,7 +86,10 @@
   --ring: oklch(0.62 0.235 25);
 
   --gradient-emergency: linear-gradient(135deg, oklch(0.62 0.24 22), oklch(0.55 0.25 18));
-  --gradient-hero: radial-gradient(ellipse at top, oklch(0.62 0.24 22 / 0.15), transparent 60%);
+  --gradient-hero:
+    radial-gradient(ellipse 80% 50% at 15% 0%, oklch(0.72 0.22 22 / 0.28), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 10%, oklch(0.78 0.18 60 / 0.25), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, oklch(0.75 0.18 200 / 0.18), transparent 60%);
   --gradient-surface: linear-gradient(180deg, color-mix(in oklab, var(--card) 95%, transparent), color-mix(in oklab, var(--card) 75%, transparent));
   --shadow-emergency: 0 20px 60px -15px color-mix(in oklab, var(--emergency) 55%, transparent);
   --shadow-elevated: 0 10px 40px -10px oklch(0.2 0.04 250 / 0.18);
