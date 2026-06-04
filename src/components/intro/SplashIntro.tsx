@@ -2,16 +2,10 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Ambulance } from "lucide-react";
 
-const KEY = "tj-splash-shown";
-
 export function SplashIntro() {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (sessionStorage.getItem(KEY)) return;
-    setShow(true);
-    sessionStorage.setItem(KEY, "1");
     const t = setTimeout(() => setShow(false), 2600);
     return () => clearTimeout(t);
   }, []);
