@@ -3,12 +3,19 @@ import { motion, AnimatePresence } from "motion/react";
 import { Ambulance } from "lucide-react";
 
 export function SplashIntro() {
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !(window as any).__splashShown__;
+  });
 
   useEffect(() => {
-    const t = setTimeout(() => setShow(false), 2600);
+    if (!show) return;
+    const t = setTimeout(() => {
+      setShow(false);
+      (window as any).__splashShown__ = true;
+    }, 2600);
     return () => clearTimeout(t);
-  }, []);
+  }, [show]);
 
   return (
     <AnimatePresence>
